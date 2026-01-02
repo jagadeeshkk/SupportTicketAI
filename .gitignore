@@ -1,0 +1,18 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/.vs/SupportTicketAI/CopilotIndices/17.14.1231.31060
+/.vs/SupportTicketAI/v17
+/.vs/SupportTicketAI/FileContentIndex
+/SupportTicketAI.Agents/bin/Debug/net8.0
+/SupportTicketAI.Agents/obj
+/SupportTicketAI.Domain/bin/Debug/net8.0
+/SupportTicketAI.Domain/obj
+/SupportTicketAI.Infrastructure/bin/Debug/net8.0
+/SupportTicketAI.Infrastructure/obj
+/SupportTicketAI.Shared/bin/Debug/net8.0
+/SupportTicketAI.Shared/obj
+/SupportTicketAI.Web/bin/Debug/net8.0
+/SupportTicketAI.Web/obj
+/.vs
