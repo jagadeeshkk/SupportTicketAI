@@ -1,6 +1,7 @@
 ﻿using SupportTicketAI.Domain.Interfaces;
 using SupportTicketAI.Domain.Models;
 using SupportTicketAI.Infrastructure.OpenAI;
+using SupportTicketAI.Infrastructure.Qdrant;
 using SupportTicketAI.Shared.Utils;
 
 namespace SupportTicketAI.Agents
@@ -13,7 +14,6 @@ namespace SupportTicketAI.Agents
         {
             _openAI = openAI;
         }
-
         public async Task<AgentDecision> ExecuteAsync(Ticket ticket)
         {
             var prompt = PromptTemplates.GenerateRAGPrompt(ticket.IssueDescription, ticket.Resolution);

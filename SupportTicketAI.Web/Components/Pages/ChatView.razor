@@ -1,0 +1,98 @@
+﻿@page "/ChatView"
+@rendermode InteractiveServer
+@using SupportTicketAI.Domain.Models
+
+<div class="card shadow-sm">
+    <div class="card-header bg-light">
+        <strong>🤖 Support AI Assistant</strong>
+    </div>
+
+    <div class="card-body chat-window">
+        @foreach (var message in Messages)
+        {
+            <div class="mb-2">
+                <div class="chat-bubble @(message.IsUser ? "user" : "ai")">
+                    <strong>@(message.IsUser ? "You" : "AI"):</strong>
+                    <div>@message.Content</div>
+                </div>
+            </div>
+        }
+
+        @if (IsTyping)
+        {
+            <div class="chat-bubble ai typing">
+                AI is typing...
+            </div>
+        }
+    </div>
+
+    <div class="card-footer">
+        <div type="text" class="input-group">
+            <input type="text"
+                   class="form-control"
+                   placeholder="Ask a follow-up question..."
+                   value="@UserMessage"
+                   disabled="@IsTyping" />
+            @* <input class="form-control"
+                   placeholder="Ask a follow-up question..."
+                   @bind="UserMessage"
+                   @bind:event="oninput"
+                   disabled="@IsTyping" /> *@
+
+            <button type="button" class="btn btn-primary"
+                    @onclick="SendMessage"
+                    disabled="@IsTyping || string.IsNullOrWhiteSpace(UserMessage)">
+                Send
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+
+    [Parameter]
+    public Ticket Ticket { get; set; } = default!;
+
+    [Parameter]
+    public Func<Ticket, string, Task<string>> OnSendMessage { get; set; } = default!;
+
+    private List<ChatMessageView> Messages = new();
+    private string UserMessage = string.Empty;
+    private bool IsTyping=false;
+
+    private async Task SendMessage()
+    {
+        if (OnSendMessage == null)
+            return;
+
+        var userInput = UserMessage;
+
+        Messages.Add(new ChatMessageView
+        {
+            IsUser = true,
+            Content = userInput
+        });
+
+        UserMessage = string.Empty;
+        IsTyping = true;
+
+        StateHasChanged();
+
+        // Ask AI agent
+        var aiResponse = await OnSendMessage.Invoke(Ticket, userInput);
+
+        Messages.Add(new ChatMessageView
+        {
+            IsUser = false,
+            Content = aiResponse
+        });
+
+        IsTyping = false;
+    }
+
+    private class ChatMessageView
+    {
+        public bool IsUser { get; set; }
+        public string Content { get; set; } = string.Empty;
+    }
+}

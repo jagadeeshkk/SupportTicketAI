@@ -35,9 +35,14 @@ namespace SupportTicketAI.Infrastructure.Qdrant
                 }
             };
 
-            var response = await _http.PostAsJsonAsync(
+            var response = await _http.PutAsJsonAsync(
                 $"collections/{_collectionName}/points?wait=true", payload);
-
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                Console.WriteLine($"Qdrant Error: {error}");
+                throw new Exception($"Failed to upsert vector: {error}");
+            }
             return response.IsSuccessStatusCode;
         }
 

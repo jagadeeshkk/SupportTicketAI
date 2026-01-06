@@ -17,6 +17,7 @@ namespace SupportTicketAI.Agents
         public ReasoningAgent(OpenAIService openAI)
         {
             _openAI = openAI;
+            
         }
 
         public async Task<AgentDecision> ExecuteAsync(Ticket ticket)

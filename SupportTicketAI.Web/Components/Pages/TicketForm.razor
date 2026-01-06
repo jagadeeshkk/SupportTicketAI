@@ -1,0 +1,73 @@
+﻿@using SupportTicketAI.Shared.Enums
+@using SupportTicketAI.Shared.Models
+
+<EditForm Model="Model" OnValidSubmit="HandleSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="card p-4 shadow-sm">
+
+        <h5 class="mb-3">🎫 Create Support Ticket</h5>
+
+        <div class="mb-3">
+            <label class="form-label">Issue Description</label>
+            <InputTextArea class="form-control"
+                           @bind-Value="Model.IssueDescription"
+                           rows="4"
+                           placeholder="Describe your issue in detail..." />
+        </div>
+
+        <div class="row mb-3">
+            <div class="col">
+                <label class="form-label">Category</label>
+                <InputSelect class="form-select" @bind-Value="Model.Category">
+                    <option value="Login">Login</option>
+                    <option value="Payment">Payment</option>
+                    <option value="Access">Access</option>
+                    <option value="Performance">Performance</option>
+                    <option value="Other">Other</option>
+                </InputSelect>
+            </div>
+
+            <div class="col">
+                <label class="form-label">Priority</label>
+                <InputSelect class="form-select" @bind-Value="Model.Priority">
+                    <option value="@PriorityLevel.Low">Low</option>
+                    <option value="@PriorityLevel.Medium">Medium</option>
+                    <option value="@PriorityLevel.High">High</option>
+                </InputSelect>
+            </div>
+        </div>
+
+        <button type="submit"
+                class="btn btn-primary"
+                disabled="@IsSubmitting">
+            @(IsSubmitting ? "Submitting..." : "Submit Ticket")
+        </button>
+    </div>
+</EditForm>
+
+@code {
+
+    [Parameter]
+    public EventCallback<TicketCreateRequest> OnSubmit { get; set; }
+
+    private TicketCreateRequest Model = new();
+
+    private bool IsSubmitting;
+
+    private async Task HandleSubmit()
+    {
+        IsSubmitting = true;
+
+        if (OnSubmit.HasDelegate)
+        {
+            await OnSubmit.InvokeAsync(Model);
+        }
+
+        IsSubmitting = false;
+
+        // Reset form
+        Model = new TicketCreateRequest();
+    }
+}

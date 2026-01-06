@@ -8,7 +8,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SupportTicketAI.Agents\SupportTicketAI.Agents.csproj" />
+    <ProjectReference Include="..\SupportTicketAI.Domain\SupportTicketAI.Domain.csproj" />
     <ProjectReference Include="..\SupportTicketAI.Infrastructure\SupportTicketAI.Infrastructure.csproj" />
+    <ProjectReference Include="..\SupportTicketAI.Shared\SupportTicketAI.Shared.csproj" />
   </ItemGroup>
 
 </Project>

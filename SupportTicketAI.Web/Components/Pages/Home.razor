@@ -1,7 +1,111 @@
 ﻿@page "/"
 
-<PageTitle>Home</PageTitle>
 
-<h1>Hello, world!</h1>
+@using SupportTicketAI.Domain.Models
+@using SupportTicketAI.Domain.Services
+@using SupportTicketAI.Domain.Interfaces
+@using SupportTicketAI.Shared.Enums
 
-Welcome to your new app.
+@inject SupportTicketAI.Domain.Interfaces.ITicketRepository TicketRepository
+@inject SupportTicketAI.Domain.Interfaces.IOpenAIService OpenAIService
+@inject SupportTicketAI.Infrastructure.Qdrant.QdrantService QdrantService
+@inject SupportTicketAI.Domain.Interfaces.IAgentService ResolutionAgent
+
+<h3 class="mb-4">🎫 SupportTicketAI</h3>
+
+<div class="card p-4 shadow-sm">
+    <div class="mb-3">
+        <label class="form-label">Issue Description</label>
+        <textarea class="form-control" rows="4"
+                  @bind="IssueDescription"
+                  placeholder="Describe your issue..."></textarea>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col">
+            <label class="form-label">Category</label>
+            <select class="form-select" @bind="Category">
+                <option>Login</option>
+                <option>Payment</option>
+                <option>Access</option>
+                <option>Performance</option>
+                <option>Other</option>
+            </select>
+        </div>
+
+        <div class="col">
+            <label class="form-label">Priority</label>
+            <select class="form-select" @bind="Priority">
+                <option>Low</option>
+                <option>Medium</option>
+                <option>High</option>
+            </select>
+        </div>
+    </div>
+
+    <button type="button" class="btn btn-primary"
+            @onclick="SubmitTicket"
+            disabled="@IsProcessing">
+        @(IsProcessing ? "Processing..." : "Submit Ticket")
+    </button>
+</div>
+
+<hr />
+
+@if (AIResolution != null)
+{
+    <div class="card mt-4 p-4 border-success">
+        <h5>🤖 AI Suggested Resolution</h5>
+        <p>@AIResolution.Output</p>
+    </div>
+}
+
+
+@code {
+    private string IssueDescription = string.Empty;
+    private string Category = "Login";
+    private string Priority = "Medium";
+    private bool IsProcessing=false;
+    private AgentDecision AIResolution;
+
+    private async Task SubmitTicket()
+    {
+        if (string.IsNullOrWhiteSpace(IssueDescription))
+            return;
+
+        IsProcessing = true;
+        StateHasChanged(); // Force UI update
+        AIResolution = null;
+        try
+        {
+        var ticket = new Ticket
+        {
+            Id = Guid.NewGuid().ToString(),
+                UserId = Guid.NewGuid().ToString(),
+            IssueDescription = IssueDescription,
+            //Category = Category,
+            Priority = Enum.Parse<PriorityLevel>(Priority, true),
+            Status = TicketStatus.Created,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        await TicketRepository.AddTicketAsync(ticket);
+
+        var embedding = await OpenAIService.GetEmbeddingAsync(ticket.IssueDescription);
+            await QdrantService.UpsertVectorAsync(ticket.Id, embedding, ticket.IssueDescription.ToString());
+
+        AIResolution = await ResolutionAgent.ExecuteAsync(ticket);
+
+        }
+        catch (Exception ex)
+        {
+            // Log error
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+        finally
+        {
+            IsProcessing = false;
+            StateHasChanged(); // Force UI update
+        }
+    }
+}

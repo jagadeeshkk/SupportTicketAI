@@ -23,7 +23,7 @@ builder.Services.AddScoped<ITicketRepository, TicketRepository>(sp =>
 {
     var endpoint= new CosmosClient(
         "https://localhost:8081/",
-        "C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4xFoFZs=="
+        "C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw=="
     );
     return new TicketRepository(endpoint, "SupportTicketDB", "Tickets");
 });
@@ -38,15 +38,14 @@ builder.Services.AddScoped<IAgentService, RetrievalAgent>();
 builder.Services.AddScoped<IAgentService, EscalationAgent>();
 builder.Services.AddScoped<IAgentService, IntentAgent>();
 builder.Services.AddScoped<IAgentService, ReasoningAgent>();
-
+builder.Services.AddScoped<IOpenAIService, OpenAIService>();
+builder.Services.AddScoped<IAgentService, ResolutionAgent>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 

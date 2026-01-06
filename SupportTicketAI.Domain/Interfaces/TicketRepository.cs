@@ -43,8 +43,9 @@ namespace SupportTicketAI.Domain.Interfaces
 
         public async Task<IEnumerable<Ticket>> GetTicketsByUserAsync(string userId)
         {
-            var query = new QueryDefinition("SELECT * FROM c WHERE c.UserId = @userId")
-                .WithParameter("@userId", userId);
+            var query = new QueryDefinition("SELECT * FROM c");
+            //var query = new QueryDefinition("SELECT * FROM c WHERE c.UserId = @userId")
+            //    .WithParameter("@userId", userId);
 
             var iterator = _container.GetItemQueryIterator<Ticket>(query);
             var tickets = new List<Ticket>();

@@ -1,0 +1,97 @@
+﻿@page "/TicketList"
+
+@using SupportTicketAI.Domain.Models
+@using SupportTicketAI.Shared.Enums
+@inject SupportTicketAI.Domain.Interfaces.ITicketRepository TicketRepository
+<div class="card shadow-sm">
+    <div class="card-header bg-light">
+        <strong>📋 Support Tickets</strong>
+    </div>
+
+    <div class="list-group list-group-flush">
+
+        @if (Tickets == null || !Tickets.Any())
+        {
+            <div class="list-group-item text-muted">
+                No tickets found
+            </div>
+        }
+        else
+        {
+            @foreach (var ticket in Tickets)
+            {
+                <button class="list-group-item list-group-item-action
+                                       @(ticket.Id == SelectedTicketId ? "active" : "")"
+                        @onclick="() => SelectTicket(ticket)">
+
+                    @* <div class="d-flex justify-content-between">
+                        <strong>@ticket.Category</strong>
+                        <span class="badge @GetPriorityBadge(ticket.Priority)">
+                            @ticket.Priority
+                        </span>
+                    </div> *@
+
+                    <div class="small text-muted">
+                        @ticket.IssueDescription
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-1">
+                        <span class="badge bg-secondary">
+                            @ticket.Status
+                        </span>
+
+                        <span class="text-muted small">
+                            @ticket.CreatedAt.ToLocalTime().ToString("g")
+                        </span>
+                    </div>
+                </button>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    public IEnumerable<Ticket>? Tickets;
+    private bool isLoading = true;
+    private string? errorMessage;
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            isLoading = true;
+            Tickets = await TicketRepository.GetTicketsByUserAsync("demo-user");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Failed to load tickets: {ex.Message}";
+            Console.WriteLine($"Error loading tickets: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+    [Parameter]
+    public EventCallback<Ticket> OnTicketSelected { get; set; }
+
+    private string? SelectedTicketId;
+
+    private async Task SelectTicket(Ticket ticket)
+    {
+        SelectedTicketId = ticket.Id;
+
+        if (OnTicketSelected.HasDelegate)
+        {
+            await OnTicketSelected.InvokeAsync(ticket);
+        }
+    }
+
+    private static string GetPriorityBadge(PriorityLevel priority) =>
+        priority switch
+        {
+            PriorityLevel.High => "bg-danger",
+            PriorityLevel.Medium => "bg-warning text-dark",
+            PriorityLevel.Low => "bg-success",
+            _ => "bg-secondary"
+        };
+}

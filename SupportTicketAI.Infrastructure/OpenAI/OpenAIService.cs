@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Configuration;
 using OpenAI;
 using OpenAI.Chat;
+using SupportTicketAI.Domain.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -12,21 +13,23 @@ using System.Threading.Tasks;
 
 namespace SupportTicketAI.Infrastructure.OpenAI
 {
-    public class OpenAIService
+    public class OpenAIService: IOpenAIService
     {
         private readonly OpenAIClient _client;
         private readonly string _deploymentName;
+        private readonly string _chatDeploymentName;
 
         public OpenAIService(IConfiguration config)
         {
             _client = new OpenAIClient(new AzureKeyCredential(Environment.GetEnvironmentVariable("OPENAI_API_KEY")));
-            _deploymentName = "gpt-4o-mini";
+            _deploymentName = "text-embedding-3-small";
+            _chatDeploymentName= "gpt-4o-mini";
         }
 
         public async Task<string> GetChatCompletionAsync(string prompt)
         {
             // Get a ChatClient for the deployment name
-            ChatClient chatClient = _client.GetChatClient(_deploymentName);
+            ChatClient chatClient = _client.GetChatClient(_chatDeploymentName);
 
             // Build the conversation
             var messages = new List<ChatMessage>();
@@ -38,7 +41,7 @@ namespace SupportTicketAI.Infrastructure.OpenAI
             var response = await chatClient.CompleteChatAsync(messages);
 
             // Return the first assistant message
-            return response.Value.Content.ToString();
+            return response.Value.Content[0].Text.ToString();
         }
 
         public async Task<float[]> GetEmbeddingAsync(string input)
